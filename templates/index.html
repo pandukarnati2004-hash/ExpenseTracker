@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row align-items-center min-vh-75 py-5">
+    <div class="col-lg-6 mb-5 mb-lg-0">
+        <span class="badge badge-income rounded-pill px-3 py-2 mb-3">
+            <i class="bi bi-stars me-1"></i> Smart Personal Finance
+        </span>
+        <h1 class="display-4 fw-bold mb-4">
+            Master Your Money with <span class="text-transparent bg-clip-text" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">ExpenseTracker</span>
+        </h1>
+        <p class="lead text-muted mb-4">
+            Take full control of your financial life. Seamlessly track income, monitor daily expenditures, and visualize your financial health with intuitive real-time analytics.
+        </p>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('register') }}" class="btn btn-gradient btn-lg px-4">
+                Start Free Today <i class="bi bi-arrow-right ms-2"></i>
+            </a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4 rounded-3">
+                Sign In
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="glass-card p-4 text-center position-relative overflow-hidden">
+            <div class="p-5">
+                <i class="bi bi-shield-lock-fill display-1 text-primary mb-3"></i>
+                <h3 class="fw-bold mb-2">Secure & Private</h3>
+                <p class="text-muted mb-0">Your financial data is encrypted and isolated. Built with Flask authentication and Werkzeug password security.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 py-5 border-top border-secondary border-opacity-25">
+    <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+            <i class="bi bi-graph-up-arrow fs-1 text-success mb-3"></i>
+            <h4 class="fw-bold">Track Income</h4>
+            <p class="text-muted">Log revenue streams and keep accurate records of your earnings.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+            <i class="bi bi-graph-down-arrow fs-1 text-danger mb-3"></i>
+            <h4 class="fw-bold">Monitor Expenses</h4>
+            <p class="text-muted">Categorize daily spending to eliminate unnecessary costs.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="glass-card p-4 h-100">
+            <i class="bi bi-pie-chart-fill fs-1 text-info mb-3"></i>
+            <h4 class="fw-bold">Real-Time Balance</h4>
+            <p class="text-muted">Instant net balance computation keeping you informed 24/7.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Header & Welcome -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Financial Analytics Dashboard 👋</h2>
+        <p class="text-muted mb-0">Overview of your real-time cash flow, spending trends, and active budget status.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('add_expense') }}" class="btn btn-gradient btn-sm px-3"><i class="fa-solid fa-plus me-1"></i> Add Expense</a>
+        <a href="{{ url_for('add_income') }}" class="btn btn-success btn-sm px-3 fw-medium"><i class="fa-solid fa-plus me-1"></i> Add Income</a>
+    </div>
+</div>
+
+<!-- PHASE 3: Budget Exceeded Red Alert / Warning Card -->
+{% if budget_exceeded %}
+    <div class="alert alert-danger glass-card border-danger border-2 text-white p-4 mb-4" role="alert">
+        <div class="d-flex align-items-center gap-3">
+            <i class="fa-solid fa-triangle-exclamation display-5 text-danger"></i>
+            <div>
+                <h4 class="alert-heading fw-bold mb-1">Warning: Monthly Budget Exceeded!</h4>
+                <p class="mb-0">You have spent <strong>{{ currency_symbol }}{{ "%.2f"|format(monthly_expense) }}</strong> this month, exceeding your allocated budget of <strong>{{ currency_symbol }}{{ "%.2f"|format(budget_amount) }}</strong> by <strong>{{ currency_symbol }}{{ "%.2f"|format(monthly_expense - budget_amount) }}</strong>.</p>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- PHASE 1: Professional Dashboard Stat Cards (Row 1: Primary Overview) -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card card-income">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold mb-2 opacity-75">Monthly Income</h6>
+                    <h3 class="fw-bold mb-0">{{ currency_symbol }}{{ "%.2f"|format(monthly_income) }}</h3>
+                    <small class="opacity-75"><i class="fa-solid fa-globe me-1"></i> Total: {{ currency_symbol }}{{ "%.2f"|format(total_income) }}</small>
+                </div>
+                <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;"><i class="fa-solid fa-wallet fs-2"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card card-expense">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold mb-2 opacity-75">Monthly Expense</h6>
+                    <h3 class="fw-bold mb-0">{{ currency_symbol }}{{ "%.2f"|format(monthly_expense) }}</h3>
+                    <small class="opacity-75"><i class="fa-solid fa-calendar-day me-1"></i> Today: {{ currency_symbol }}{{ "%.2f"|format(todays_expense) }}</small>
+                </div>
+                <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;"><i class="fa-solid fa-credit-card fs-2"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card card-balance">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-uppercase fw-semibold mb-2 opacity-75">Total Savings</h6>
+                    <h3 class="fw-bold mb-0">{{ currency_symbol }}{{ "%.2f"|format(total_savings) }}</h3>
+                    <small class="opacity-75"><i class="fa-solid fa-list me-1"></i> {{ total_transactions }} Transactions</small>
+                </div>
+                <div class="bg-white bg-opacity-25 rounded-circle p-3 d-flex align-items-center justify-content-center" style="width: 54px; height: 54px;"><i class="fa-solid fa-piggy-bank fs-2"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PHASE 1 & 3: Budget & Averages Metrics (Row 2) -->
+<div class="row g-4 mb-5">
+    <!-- Budget Remaining Card -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted text-uppercase fs-7 fw-semibold">Monthly Budget</span>
+                <a href="{{ url_for('budget') }}" class="btn btn-outline-primary btn-sm rounded-pill py-0 px-2 fs-7">Manage</a>
+            </div>
+            <h4 class="fw-bold mb-2">
+                {% if budget_amount > 0 %}
+                    {{ currency_symbol }}{{ "%.2f"|format(budget_remaining) }} <span class="fs-7 font-normal text-muted">remaining</span>
+                {% else %}
+                    <span class="fs-6 text-muted">No budget set for this month</span>
+                {% endif %}
+            </h4>
+            <div class="progress mb-2" style="height: 8px;">
+                <div class="progress-bar {% if budget_exceeded %}bg-danger{% else %}bg-gradient{% endif %}" role="progressbar" style="width: {{ budget_pct }}%;" aria-valuenow="{{ budget_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <small class="text-muted">{{ budget_pct }}% of {{ currency_symbol }}{{ "%.2f"|format(budget_amount) }} limit used</small>
+        </div>
+    </div>
+
+    <!-- Average Income -->
+    <div class="col-md-6 col-lg-4">
+        <div class="glass-card p-4 h-100 d-flex align-items-center gap-3">
+            <div class="bg-success bg-opacity-25 rounded-3 p-3 text-success"><i class="fa-solid fa-calculator fs-2"></i></div>
+            <div>
+                <span class="text-muted text-uppercase fs-7 fw-semibold">Average Per Income</span>
+                <h3 class="fw-bold mb-0 text-success">{{ currency_symbol }}{{ "%.2f"|format(avg_income) }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Average Expense -->
+    <div class="col-md-12 col-lg-4">
+        <div class="glass-card p-4 h-100 d-flex align-items-center gap-3">
+            <div class="bg-danger bg-opacity-25 rounded-3 p-3 text-danger"><i class="fa-solid fa-chart-line-down fs-2"></i></div>
+            <div>
+                <span class="text-muted text-uppercase fs-7 fw-semibold">Average Per Expense</span>
+                <h3 class="fw-bold mb-0 text-danger">{{ currency_symbol }}{{ "%.2f"|format(avg_expense) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PHASE 2: Interactive Charts Grid -->
+<div class="row g-4 mb-5">
+    <!-- 1. Pie Chart: Expense by Category -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-pie me-2 text-primary"></i> Expense by Category</h5>
+            <div style="height: 280px;" class="d-flex justify-content-center">
+                <canvas id="categoryPieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Doughnut Chart: Income vs Expense -->
+    <div class="col-lg-6">
+        <div class="glass-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-doughnut me-2 text-info"></i> Income vs Expense Breakdown</h5>
+            <div style="height: 280px;" class="d-flex justify-content-center">
+                <canvas id="incomeVsExpenseDoughnut"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3 & 4 & 5. Bar, Line & Trend Graph: Monthly Spending -->
+    <div class="col-12">
+        <div class="glass-card p-4">
+            <h5 class="fw-bold mb-3"><i class="fa-solid fa-chart-column me-2 text-warning"></i> 12-Month Financial Trend & Monthly Comparison</h5>
+            <div style="height: 320px;">
+                <canvas id="monthlyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Initialization Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    fetch('/api/chart-data')
+        .then(response => response.json())
+        .then(data => {
+            // 1. Pie Chart
+            new Chart(document.getElementById('categoryPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: data.pie.labels,
+                    datasets: [{
+                        data: data.pie.data,
+                        backgroundColor: ['#6366f1', '#10b981', '#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#ec4899', '#64748b']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 2. Doughnut Chart
+            new Chart(document.getElementById('incomeVsExpenseDoughnut'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.doughnut.labels,
+                    datasets: [{
+                        data: data.doughnut.data,
+                        backgroundColor: ['#10b981', '#ef4444']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 3, 4, 5. Combo Bar & Line Chart
+            new Chart(document.getElementById('monthlyTrendChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.bar_line.labels,
+                    datasets: [
+                        { type: 'line', label: 'Income Trend', data: data.bar_line.income, borderColor: '#10b981', backgroundColor: 'transparent', borderWidth: 3 },
+                        { type: 'bar', label: 'Monthly Expenses', data: data.bar_line.expense, backgroundColor: 'rgba(239, 68, 68, 0.7)', borderRadius: 6 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        });
+});
+</script>
+{% endblock %}

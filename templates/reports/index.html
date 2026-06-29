@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-chart-pie text-info me-2"></i> Financial Reports</h2>
+        <p class="text-muted mb-0">Detailed analytical reports of your spending distribution and net savings rate.</p>
+    </div>
+    <!-- PHASE 5 EXPORT BUTTONS -->
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('export_expenses_pdf') }}" class="btn btn-outline-danger btn-sm rounded-3"><i class="fa-solid fa-file-pdf me-1"></i> PDF</a>
+        <a href="{{ url_for('export_expenses_excel') }}" class="btn btn-outline-success btn-sm rounded-3"><i class="fa-solid fa-file-excel me-1"></i> Excel</a>
+        <a href="{{ url_for('export_reports_csv') }}" class="btn btn-outline-info btn-sm rounded-3"><i class="fa-solid fa-file-csv me-1"></i> CSV</a>
+    </div>
+</div>
+
+<!-- Financial Summary Overview Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="glass-card p-4">
+            <span class="text-muted text-uppercase fs-7 fw-semibold">Total Revenue</span>
+            <h3 class="fw-bold text-success mb-0 mt-2">+{{ currency_symbol }}{{ "%.2f"|format(total_income) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-4">
+            <span class="text-muted text-uppercase fs-7 fw-semibold">Total Outflow</span>
+            <h3 class="fw-bold text-danger mb-0 mt-2">-{{ currency_symbol }}{{ "%.2f"|format(total_expense) }}</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-4">
+            <span class="text-muted text-uppercase fs-7 fw-semibold">Net Savings</span>
+            <h3 class="fw-bold {% if net_savings >= 0 %}text-info{% else %}text-warning{% endif %} mb-0 mt-2">
+                {{ currency_symbol }}{{ "%.2f"|format(net_savings) }}
+            </h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="glass-card p-4">
+            <span class="text-muted text-uppercase fs-7 fw-semibold">Savings Rate</span>
+            <h3 class="fw-bold mb-0 mt-2">{{ savings_rate }}%</h3>
+        </div>
+    </div>
+</div>
+
+<!-- Category-wise Expense Distribution -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="glass-card p-4">
+            <h4 class="fw-bold mb-4"><i class="fa-solid fa-layer-group text-primary me-2"></i> Category-Wise Expense Breakdown</h4>
+            {% if category_data %}
+                <div class="d-flex flex-column gap-4">
+                    {% for item in category_data %}
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-medium text-light">{{ item.category }}</span>
+                                <span class="fw-bold text-muted">{{ currency_symbol }}{{ "%.2f"|format(item.total) }} <small class="text-primary">({{ item.percentage }}%)</small></span>
+                            </div>
+                            <div class="progress" style="height: 10px; background-color: rgba(255,255,255,0.05);">
+                                <div class="progress-bar" role="progressbar" style="width: {{ item.percentage }}%; background: var(--primary-gradient);" aria-valuenow="{{ item.percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fa-solid fa-chart-line display-6 text-muted opacity-50 mb-2"></i>
+                    <p class="text-muted mb-0">No expense data available to build category reports.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="glass-card p-4 h-100">
+            <h4 class="fw-bold mb-3"><i class="fa-solid fa-lightbulb text-warning me-2"></i> Insights & Exports</h4>
+            <p class="text-muted fs-7 mb-4">Export complete financial ledgers to spreadsheet or document formats for tax filing or record keeping.</p>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('export_expenses_excel') }}" class="btn btn-success btn-sm"><i class="fa-solid fa-file-excel me-2"></i> Export Excel Workbook</a>
+                <a href="{{ url_for('export_expenses_pdf') }}" class="btn btn-danger btn-sm"><i class="fa-solid fa-file-pdf me-2"></i> Export PDF Summary</a>
+                <a href="{{ url_for('export_reports_csv') }}" class="btn btn-info btn-sm text-white"><i class="fa-solid fa-file-csv me-2"></i> Download Full CSV Data</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Set Budget Form Card -->
+    <div class="col-md-5">
+        <div class="glass-card p-4">
+            <h4 class="fw-bold mb-3"><i class="fa-solid fa-calculator text-primary me-2"></i> Set Monthly Budget</h4>
+            <form method="POST" action="">
+                {{ form.hidden_tag() }}
+                <div class="mb-3">
+                    {{ form.amount.label(class="form-label fw-medium") }}
+                    {{ form.amount(class="form-control", placeholder="e.g. 1500.00") }}
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        {{ form.month.label(class="form-label fw-medium") }}
+                        {{ form.month(class="form-select form-control") }}
+                    </div>
+                    <div class="col-6">
+                        {{ form.year.label(class="form-label fw-medium") }}
+                        {{ form.year(class="form-control") }}
+                    </div>
+                </div>
+                <div class="d-grid">
+                    {{ form.submit(class="btn btn-gradient") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Active Budgets List Card -->
+    <div class="col-md-7">
+        <div class="glass-card p-4 h-100">
+            <h4 class="fw-bold mb-3"><i class="fa-solid fa-list-check text-info me-2"></i> Active Budgets</h4>
+            {% if user_budgets %}
+                <div class="table-responsive">
+                    <table class="table custom-table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Period</th>
+                                <th>Budget Limit</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in user_budgets %}
+                                <tr>
+                                    <td class="fw-medium text-light">{{ b.month }}/{{ b.year }}</td>
+                                    <td class="fw-bold text-success">{{ currency_symbol }}{{ "%.2f"|format(b.amount) }}</td>
+                                    <td class="text-end">
+                                        <form action="{{ url_for('delete_budget', id=b.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash"></i></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fa-solid fa-calculator display-4 text-muted opacity-50 mb-2"></i>
+                    <p class="text-muted mb-0">No monthly budgets set yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

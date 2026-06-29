@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center py-5 text-center">
+    <div class="col-md-6">
+        <div class="glass-card p-5">
+            <h1 class="display-1 fw-bold text-danger mb-3">500</h1>
+            <h3 class="fw-bold mb-2">Internal Server Error</h3>
+            <p class="text-muted mb-4">Something went wrong on our end. Our engineering team has been notified.</p>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-gradient px-4">Return to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

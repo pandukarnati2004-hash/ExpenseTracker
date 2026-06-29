@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1"><i class="fa-solid fa-hand-holding-dollar text-success me-2"></i> Income Management</h2>
+        <p class="text-muted mb-0">Track and manage all your income streams and earnings.</p>
+    </div>
+    <a href="{{ url_for('add_income') }}" class="btn btn-success btn-md fw-medium">
+        <i class="fa-solid fa-plus me-1"></i> Add New Income
+    </a>
+</div>
+
+<!-- Search & Filter Panel -->
+<div class="glass-card p-4 mb-4">
+    <form method="GET" action="{{ url_for('incomes') }}" class="row g-3">
+        <div class="col-md-5">
+            <label class="form-label text-muted fs-7">Search Keywords</label>
+            <div class="input-group">
+                <span class="input-group-text bg-transparent border-secondary border-opacity-25 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" name="q" class="form-control" placeholder="Search by title or description..." value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-muted fs-7">Min Amount ($)</label>
+            <input type="number" step="0.01" name="min_amount" class="form-control" placeholder="0.00" value="{{ min_amount if min_amount is not none else '' }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label text-muted fs-7">Max Amount ($)</label>
+            <input type="number" step="0.01" name="max_amount" class="form-control" placeholder="10000.00" value="{{ max_amount if max_amount is not none else '' }}">
+        </div>
+        <div class="col-md-3 d-flex align-items-end gap-2">
+            <button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-filter me-1"></i> Filter</button>
+            <a href="{{ url_for('incomes') }}" class="btn btn-outline-secondary"><i class="fa-solid fa-rotate-left"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Income Table -->
+<div class="glass-card p-4 mb-4">
+    {% if incomes %}
+        <div class="table-responsive">
+            <table class="table custom-table mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for inc in incomes %}
+                        <tr>
+                            <td class="fw-medium text-light">{{ inc.title }}</td>
+                            <td class="text-muted">{{ inc.date.strftime('%b %d, %Y') }}</td>
+                            <td class="text-muted fs-7">{{ inc.description if inc.description else '-' }}</td>
+                            <td class="fw-bold text-success">+${{ "%.2f"|format(inc.amount) }}</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{{ url_for('edit_income', id=inc.id) }}" class="btn btn-outline-warning" title="Edit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ inc.id }}" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ inc.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content glass-card text-start text-light">
+                                            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                                                <h5 class="modal-title fw-bold text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i> Confirm Delete</h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                Are you sure you want to delete income entry <strong>"{{ inc.title }}"</strong> of <strong>${{ "%.2f"|format(inc.amount) }}</strong>?
+                                            </div>
+                                            <div class="modal-footer border-top border-secondary border-opacity-25">
+                                                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+                                                <form action="{{ url_for('delete_income', id=inc.id) }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-danger">Delete Income</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if pagination.pages > 1 %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                        <a class="page-link bg-dark text-light border-secondary" href="{{ url_for('incomes', page=pagination.prev_num, q=search_query, min_amount=min_amount, max_amount=max_amount) }}">Previous</a>
+                    </li>
+                    {% for p in pagination.iter_pages() %}
+                        {% if p %}
+                            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                                <a class="page-link {% if p == pagination.page %}bg-success text-white{% else %}bg-dark text-light border-secondary{% endif %}" href="{{ url_for('incomes', page=p, q=search_query, min_amount=min_amount, max_amount=max_amount) }}">{{ p }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                    <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                        <a class="page-link bg-dark text-light border-secondary" href="{{ url_for('incomes', page=pagination.next_num, q=search_query, min_amount=min_amount, max_amount=max_amount) }}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <i class="fa-solid fa-hand-holding-dollar display-1 text-muted opacity-50 mb-3"></i>
+            <h4 class="fw-bold text-muted mb-2">No Income Records Found</h4>
+            <p class="text-muted mb-4">No income entries match your search filters or none have been created yet.</p>
+            <a href="{{ url_for('add_income') }}" class="btn btn-success px-4"><i class="fa-solid fa-plus me-1"></i> Add First Income</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

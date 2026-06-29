@@ -1,0 +1,114 @@
+/* Google Fonts Import: Poppins */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --bg-dark: #0f172a;
+    --card-bg-dark: rgba(30, 41, 59, 0.75);
+    --card-border-dark: rgba(255, 255, 255, 0.1);
+    --text-dark: #f8fafc;
+    --muted-dark: #94a3b8;
+
+    --bg-light: #f1f5f9;
+    --card-bg-light: rgba(255, 255, 255, 0.85);
+    --card-border-light: rgba(0, 0, 0, 0.08);
+    --text-light: #0f172a;
+    --muted-light: #64748b;
+
+    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    --danger-gradient: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    --info-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-theme {
+    background-color: var(--bg-dark);
+    color: var(--text-dark);
+}
+
+body.light-theme {
+    background-color: var(--bg-light);
+    color: var(--text-light);
+}
+
+/* Navbar */
+.navbar-custom {
+    backdrop-filter: blur(12px);
+    transition: background 0.3s ease;
+}
+body.dark-theme .navbar-custom {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border-bottom: 1px solid var(--card-border-dark);
+}
+body.light-theme .navbar-custom {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border-bottom: 1px solid var(--card-border-light);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    backdrop-filter: blur(16px);
+    border-radius: 16px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+body.dark-theme .glass-card {
+    background: var(--card-bg-dark);
+    border: 1px solid var(--card-border-dark);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+body.light-theme .glass-card {
+    background: var(--card-bg-light);
+    border: 1px solid var(--card-border-light);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Stat Cards Gradients */
+.card-income { background: var(--success-gradient); border: none; color: white; }
+.card-expense { background: var(--danger-gradient); border: none; color: white; }
+.card-balance { background: var(--info-gradient); border: none; color: white; }
+
+.stat-card {
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+/* Tables */
+.custom-table { width: 100%; }
+body.dark-theme .custom-table th { background: rgba(30, 41, 59, 0.9); color: var(--muted-dark); border-bottom: 1px solid var(--card-border-dark); }
+body.dark-theme .custom-table td { border-bottom: 1px solid rgba(255, 255, 255, 0.05); color: var(--text-dark); }
+body.light-theme .custom-table th { background: rgba(241, 245, 249, 0.9); color: var(--muted-light); border-bottom: 1px solid var(--card-border-light); }
+body.light-theme .custom-table td { border-bottom: 1px solid rgba(0, 0, 0, 0.05); color: var(--text-light); }
+
+/* Badges */
+.badge-income { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-expense { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+/* Buttons & Forms */
+.btn-gradient { background: var(--primary-gradient); border: none; color: white; font-weight: 600; border-radius: 10px; padding: 0.75rem 1.5rem; }
+.btn-gradient:hover { opacity: 0.9; color: white; }
+
+body.dark-theme .form-control, body.dark-theme .form-select { background: rgba(15, 23, 42, 0.6); border: 1px solid var(--card-border-dark); color: var(--text-dark); }
+body.light-theme .form-control, body.light-theme .form-select { background: rgba(255, 255, 255, 0.9); border: 1px solid var(--card-border-light); color: var(--text-light); }
+
+/* Footer */
+footer { margin-top: auto; border-top: 1px solid var(--card-border-dark); }
